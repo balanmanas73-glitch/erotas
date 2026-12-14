@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My First, My Always — For the Love of My Life</title>
+  <meta
+    name="description"
+    content="An interactive 3D love letter crafted in textured deep crimson burgundy and warm ivory cream — beginning with Cupid's particle arrow, blooming into roses and your light."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2329030b'/%3E%3Cpath d='M32 50C32 50 12 37.5 12 23.5C12 16.5 17.4 11.5 23.8 11.5C27.6 11.5 30.6 13.4 32 16.2C33.4 13.4 36.4 11.5 40.2 11.5C46.6 11.5 52 16.5 52 23.5C52 37.5 32 50 32 50Z' fill='%23fdf7eb'/%3E%3C/svg%3E"
+  />
+
+  <!-- Editorial & Handwritten Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles/main.css?v=10" />
+  <link rel="preload" as="image" href="./assets/flowers/burst.png" />
+  <link rel="preload" as="image" href="./assets/flowers/wreath.png" />
+  <link rel="preload" as="image" href="./assets/couple.png" />
+
+  <!-- Local vendored Three.js importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body class="cupid-locked" data-flashlight-scope="sanctuary">
+  <!-- Textured Velvet / Fine Paper Grain Layer -->
+  <div id="velvet-texture" aria-hidden="true"></div>
+
+  <!-- Floating 2D Canvas for drifting warm ivory stardust & burst hearts -->
+  <canvas id="ambient-particles" aria-hidden="true"></canvas>
+
+  <!-- Custom Cursor Light Reticle & Global Flashlight Darkness Veil -->
+  <div id="global-flashlight-veil" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Navigation Pill -->
+  <header class="site-header" id="site-header">
+    <a href="#cupid-act" class="brand-mark" aria-label="Return to Cupid Opening">
+      <span class="brand-heart" aria-hidden="true">&#10084;</span>
+      <span class="brand-text" id="header-dedication">To My First &amp; Always</span>
+    </a>
+
+    <nav class="header-controls" aria-label="Experience Controls">
+      <button
+        type="button"
+        class="pill-btn"
+        id="btn-flashlight-mode"
+        aria-pressed="true"
+        title="Toggle cursor flashlight beam across the page"
+      >
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span id="flashlight-btn-label">Flashlight: Sanctuary</span>
+      </button>
+
+      <button
+        type="button"
+        class="pill-btn pill-btn--ghost"
+        id="btn-personalize"
+        title="Personalize names & note"
+      >
+        Personalize
+      </button>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ================================================================
+         ACT I — CUPID 3D PARTICLE OPENING (Must strike before site opens)
+         ================================================================ -->
+    <section id="cupid-act" class="cupid-runway" aria-label="Cupid's First Arrow">
+      <div class="cupid-sticky">
+        <canvas id="cupid-canvas" aria-label="Interactive 3D Particle Cupid aiming a bow and arrow at a 3D particle heart"></canvas>
+
+        <div class="cupid-vignette" aria-hidden="true"></div>
+
+        <div class="cupid-ui">
+          <div class="cupid-top-meta">
+            <span class="eyebrow">Chapter I &middot; The Beginning</span>
+            <span class="dedication-ribbon" id="hero-ribbon">For the love of my life &mdash; my very first</span>
+          </div>
+
+          <div class="cupid-headline-wrap" id="cupid-headline-wrap">
+            <h1 class="display-title cupid-title" id="cupid-title">
+              Before I knew your name,<br />
+              <em>my heart had already chosen you.</em>
+            </h1>
+            <p class="cupid-subtitle" id="cupid-subtitle">
+              Drag the 3D particles &bull; Scroll down or tap below to loose Cupid's arrow
+            </p>
+          </div>
+
+          <div class="cupid-actions" id="cupid-actions">
+            <button type="button" class="ivory-cta" id="btn-shoot-arrow">
+              <span class="cta-spark" aria-hidden="true">&#10022;</span>
+              <span id="shoot-btn-text">Draw &amp; Loose the Arrow</span>
+            </button>
+            <button type="button" class="subtle-link-btn" id="btn-replay-arrow" hidden>
+              Replay Cupid's Strike &#8634;
+            </button>
+          </div>
+
+          <div class="flight-status" id="flight-status" aria-live="polite">
+            <div class="flight-track">
+              <div class="flight-fill" id="flight-fill"></div>
+            </div>
+            <span class="flight-caption" id="flight-caption">Drag to orbit 3D particles &bull; Scroll or click to loose</span>
+          </div>
+
+          <a href="#flashlight-sanctuary" class="scroll-cue" id="cupid-scroll-cue" hidden>
+            <span>Enter the light</span>
+            <span class="scroll-arrow" aria-hidden="true">&darr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div id="rest-of-site" class="rest-of-site">
+      <!-- ================================================================
+           ACT II — FLASHLIGHT REVEAL SANCTUARY ("Cursor Lights Up the Dark")
+           ================================================================ -->
+      <section
+        id="flashlight-sanctuary"
+        class="sanctuary-section flashlight-active"
+        aria-label="Flashlight Mode Poetic Confessions"
+      >
+        <div class="sanctuary-darkness-veil" id="sanctuary-veil" aria-hidden="true"></div>
+
+        <div class="container sanctuary-inner">
+          <div class="sanctuary-header">
+            <span class="eyebrow">Chapter II &middot; Move Your Light</span>
+            <h2 class="section-title">
+              Some souls find each other in the dark<br />
+              <em>and become each other's permanent light.</em>
+            </h2>
+            <p class="section-lead">
+              Sweep your cursor across the room &mdash; wherever your light touches, a quiet truth wakes up.
+            </p>
+
+            <div class="discovery-bar">
+              <div class="discovery-pill">
+                <span class="discovery-pulse" aria-hidden="true"></span>
+                <span id="discovery-count">0 / 6 confessions lit</span>
+              </div>
+              <button type="button" class="pill-btn pill-btn--small" id="btn-toggle-room-light">
+                Keep Room Lit
+              </button>
+            </div>
+          </div>
+
+          <div class="confessions-grid" id="confessions-grid">
+            <article class="confession-card" data-card-index="0">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">01</span>
+              <blockquote class="card-quote">
+                &ldquo;You were my first introduction to how warm a human being could feel.&rdquo;
+              </blockquote>
+              <p class="card-handnote">and i still get butterflies like day one</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+
+            <article class="confession-card" data-card-index="1">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">02</span>
+              <blockquote class="card-quote">
+                &ldquo;Before you, love was just a word I heard in songs. Now it has your face, your laugh, and the exact way you say my name.&rdquo;
+              </blockquote>
+              <p class="card-handnote">my favorite sound in the entire universe</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+
+            <article class="confession-card" data-card-index="2">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">03</span>
+              <blockquote class="card-quote">
+                &ldquo;First loves don&rsquo;t just happen; they rewrite the blueprint of your heart so nothing else ever feels quite the same.&rdquo;
+              </blockquote>
+              <p class="card-handnote">you rewrote every line so gently</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+
+            <article class="confession-card" data-card-index="3">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">04</span>
+              <blockquote class="card-quote">
+                &ldquo;Out of all the chaotic spaces this world has to offer, my soul unpacked its bags the second it found yours.&rdquo;
+              </blockquote>
+              <p class="card-handnote">you feel like home</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+
+            <article class="confession-card" data-card-index="4">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">05</span>
+              <blockquote class="card-quote">
+                &ldquo;Long before I knew what poetry was, I was already writing your name in the margins of my quietest thoughts.&rdquo;
+              </blockquote>
+              <p class="card-handnote">every late night led straight to you</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+
+            <article class="confession-card" data-card-index="5">
+              <span class="ember-beacon" aria-hidden="true"></span>
+              <span class="card-num">06</span>
+              <blockquote class="card-quote">
+                &ldquo;Out of all the timelines and unwritten pages, the universe quietly spelled out your name.&rdquo;
+              </blockquote>
+              <p class="card-handnote">my luckiest lifetime</p>
+              <span class="card-stamp" aria-hidden="true">&#10084;</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ACT III — "FROM ME TO YOU." CUTE CARTOON COUPLE & QUOTE CARD
+           ================================================================ -->
+      <section id="from-me-to-you" class="from-me-section" aria-label="From Me to You">
+        <div class="container from-me-inner">
+          <div class="from-me-intro" data-reveal>
+            <span class="eyebrow">Chapter III &middot; Us</span>
+            <h2 class="cursive-heading">From me to you.</h2>
+            <p class="from-me-sub">This is how much I love you.</p>
+          </div>
+
+          <!-- Exact Reel-Style Storybook Watercolor Cartoon Couple (tap for warm heart burst) -->
+          <div class="couple-stage" id="couple-stage" role="button" tabindex="0" aria-label="Cute storybook illustration of two people sitting face-to-face holding hands; tap for hearts">
+            <img
+              src="./assets/couple.png"
+              alt="Cozy watercolor sketch of a boy in an oatmeal hoodie and a girl in a blush sweater sitting face-to-face holding hands under a floating crimson heart"
+              class="couple-art"
+            />
+            <div class="couple-dots" aria-hidden="true">
+              <span></span><span class="is-active"></span><span></span>
+            </div>
+            <span class="couple-hint">Tap us for a little kiss of hearts</span>
+          </div>
+
+          <!-- Iconic Reel Quote Card -->
+          <div class="home-quote-card" data-reveal>
+            <p class="home-quote-line">
+              In your <span class="hl hl-smile">smile</span>, I found my <span class="hl hl-peace">peace</span>.
+            </p>
+            <p class="home-quote-line">
+              In your <span class="hl hl-love">love</span>, I found my <span class="hl hl-home">home</span>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ACT IV — INTERACTIVE 3D PARTICLE KEEPSAKES (Drag, Spin & Open)
+           ================================================================ -->
+      <section id="keepsakes-3d" class="keepsakes-section" aria-label="Interactive 3D Keepsake Objects">
+        <div class="container">
+          <div class="section-head-center">
+            <span class="eyebrow">Chapter IV &middot; Held in 3D</span>
+            <h2 class="section-title">
+              Keepsakes you can <em>touch, drag &amp; turn</em>
+            </h2>
+            <p class="section-lead">
+              Grab any 3D particle keepsake to spin it freely in space, tap to open what's inside, or watch them turn as you scroll.
+            </p>
+          </div>
+
+          <div class="keepsakes-grid">
+            <!-- 3D Object 1: Filigree & Warm-Ivory Particle Locket -->
+            <article class="keepsake-card">
+              <div class="canvas-stage">
+                <canvas id="locket-canvas" aria-label="Draggable 3D Warm-Ivory Particle Locket Heart"></canvas>
+                <span class="stage-hint">Drag to spin &bull; Tap to open</span>
+              </div>
+              <div class="keepsake-body">
+                <div class="keepsake-meta">
+                  <span class="keepsake-tag">Keepsake 01</span>
+                  <button type="button" class="mini-action-btn" id="btn-toggle-locket">Open Locket</button>
+                </div>
+                <h3 class="keepsake-title">The First-Love Locket</h3>
+                <p class="keepsake-quote">
+                  &ldquo;Even years from now, a piece of my heart will forever live in the exact second I first realized it was you.&rdquo;
+                </p>
+                <div class="locket-secret" id="locket-secret">
+                  <span>Inside the locket:</span>
+                  <strong id="locket-inscription">Always my first thought in the morning, and my gentlest peace at night.</strong>
+                </div>
+              </div>
+            </article>
+
+            <!-- 3D Object 2: Wax-Sealed Love Envelope -->
+            <article class="keepsake-card">
+              <div class="canvas-stage">
+                <canvas id="envelope-canvas" aria-label="Draggable 3D Wax-Sealed Ivory Love Letter"></canvas>
+                <span class="stage-hint">Drag to tilt &bull; Tap seal to unseal</span>
+              </div>
+              <div class="keepsake-body">
+                <div class="keepsake-meta">
+                  <span class="keepsake-tag">Keepsake 02</span>
+                  <button type="button" class="mini-action-btn" id="btn-toggle-envelope">Unseal Letter</button>
+                </div>
+                <h3 class="keepsake-title">The Unsent Letter, Delivered</h3>
+                <p class="keepsake-quote">
+                  &ldquo;You are the long sigh of relief my soul didn&rsquo;t even know it was holding onto.&rdquo;
+                </p>
+                <div class="letter-drawer" id="letter-drawer">
+                  <p id="letter-body-text">
+                    If you ever wonder how deeply you are loved on an ordinary day: before you, I wandered; with you, I arrived. Thank you for being my first love, and for making every heartbeat feel safe.
+                  </p>
+                  <span class="letter-sign" id="letter-signature">&mdash; Forever yours</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 3D Object 3: Every Lifetime Celestial Rings & Particle Hearts -->
+            <article class="keepsake-card">
+              <div class="canvas-stage">
+                <canvas id="eternity-canvas" aria-label="Draggable 3D Orbiting Twin Particle Hearts Gyroscope"></canvas>
+                <span class="stage-hint">Drag to orbit &bull; Scroll turns time</span>
+              </div>
+              <div class="keepsake-body">
+                <div class="keepsake-meta">
+                  <span class="keepsake-tag">Keepsake 03</span>
+                  <button type="button" class="mini-action-btn" id="btn-pulse-orbit">Align Orbit</button>
+                </div>
+                <h3 class="keepsake-title">In Every Lifetime</h3>
+                <p class="keepsake-quote">
+                  &ldquo;If the universe restarts a million times over, I will spend every version of reality colliding back into your orbit.&rdquo;
+                </p>
+                <div class="orbit-readout">
+                  <span class="hand-caption">Every ring turns toward you.</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ACT V — SCROLL-DRIVEN MAGIC WRITING LETTER (Reel-Style Live Reveal)
+           ================================================================ -->
+      <section id="magic-letter" class="magic-letter-runway" aria-label="Scroll-Driven Magic Letter">
+        <div class="magic-letter-sticky">
+          <div class="container magic-letter-container">
+            <div class="magic-head">
+              <span class="eyebrow">Chapter V &middot; Written As You Scroll</span>
+              <div class="magic-progress-wrap">
+                <div class="magic-progress-track">
+                  <div class="magic-progress-fill" id="magic-progress-fill"></div>
+                </div>
+                <button type="button" class="pill-btn pill-btn--small" id="btn-reveal-letter">
+                  Reveal Complete Letter
+                </button>
+              </div>
+            </div>
+
+            <div class="magic-paper-sheet">
+              <p class="magic-greeting" id="magic-greeting">To My Dearest,</p>
+              <div class="magic-letter-body" id="magic-letter-body">
+                <!-- Populated word-by-word by js/magic-letter.js -->
+              </div>
+
+              <div class="magic-signoff" id="magic-signoff">
+                <span class="magic-sign-heart" aria-hidden="true">&#9825;</span>
+                <p class="magic-sign-main">I will always love you</p>
+                <p class="magic-sign-from" id="magic-sign-from">From, your forever</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ACT VI — REEL POETRY STANZAS & ADORATION CARD DECK
+           ================================================================ -->
+      <section id="reel-poetry" class="poetry-section" aria-label="Living Inside the Lines">
+        <div class="container poetry-container">
+          <div class="poetry-intro">
+            <span class="eyebrow">Chapter VI &middot; Words I Live Inside</span>
+            <h2 class="section-title">
+              The lines I wish I could<br />
+              <em>whisper right against your forehead.</em>
+            </h2>
+          </div>
+
+          <div class="stanzas-flow">
+            <div class="stanza-row" data-reveal>
+              <span class="stanza-index">i.</span>
+              <p class="stanza-text">
+                &ldquo;You aren&rsquo;t just a chapter I love &mdash; <em>you are the book I never want to put down.</em>&rdquo;
+              </p>
+            </div>
+
+            <div class="stanza-row stanza-row--right" data-reveal>
+              <span class="stanza-index">ii.</span>
+              <p class="stanza-text">
+                &ldquo;In a room full of art, I&rsquo;d still stare at you. Because you are the masterpiece <em>I never knew I was missing.</em>&rdquo;
+              </p>
+            </div>
+
+            <div class="stanza-row" data-reveal>
+              <span class="stanza-index">iii.</span>
+              <p class="stanza-text">
+                &ldquo;You feel like a quiet Sunday morning <em>in a world full of noise.</em>&rdquo;
+              </p>
+            </div>
+
+            <div class="stanza-row stanza-row--right" data-reveal>
+              <span class="stanza-index">iv.</span>
+              <p class="stanza-text">
+                &ldquo;If love is a language, <em>you were my alphabet.</em> Every soft thought I&rsquo;ve had since traces straight back to you.&rdquo;
+              </p>
+            </div>
+          </div>
+
+          <!-- Cute Interactive Drag/Click Card Deck -->
+          <div class="adoration-deck-wrap">
+            <div class="deck-copy">
+              <span class="eyebrow">Little Cute Truths</span>
+              <h3 class="deck-heading">Things I still notice <em>every single time</em></h3>
+              <p class="deck-sub">
+                Click or drag the top card to flip through five small reasons my heart still picks you first.
+              </p>
+              <div class="deck-controls">
+                <button type="button" class="pill-btn" id="btn-prev-card">&larr; Previous</button>
+                <span class="deck-counter" id="deck-counter">1 / 5</span>
+                <button type="button" class="pill-btn" id="btn-next-card">Next Card &rarr;</button>
+              </div>
+            </div>
+
+            <div class="deck-stage" id="adoration-deck" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ACT VII — FINALE ("My Beginning, My Middle, My Always")
+           ================================================================ -->
+      <section id="forever-finale" class="finale-section" aria-label="Forever Dedication">
+        <div class="container finale-inner">
+          <div class="finale-canvas-wrap">
+            <canvas id="finale-canvas" aria-label="Interactive 3D Warm-Ivory Twin Particle Hearts Emblem"></canvas>
+            <span class="stage-hint">Drag the twin particle hearts &bull; Tap for sparks</span>
+          </div>
+
+          <span class="eyebrow">Chapter VII &middot; Always You</span>
+          <h2 class="display-title finale-title" id="finale-title">
+            My beginning.<br />
+            My middle.<br />
+            <em>My always.</em>
+          </h2>
+          <p class="finale-note" id="finale-dedication-line">
+            Long story short: it was always you, <span id="finale-recipient">my love</span>.
+          </p>
+
+          <div class="finale-actions">
+            <button type="button" class="ivory-cta" id="btn-heart-shower">
+              <span aria-hidden="true">&#10084;</span>
+              <span>Shower With Hearts</span>
+            </button>
+            <a href="#cupid-act" class="pill-btn pill-btn--ghost" id="btn-back-to-cupid">
+              Shoot Cupid's Arrow Again &#8593;
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <p>Crafted with all my heart &mdash; deep crimson &amp; warm ivory, just for my first and forever.</p>
+  </footer>
+
+  <!-- Subtle Personalization Modal -->
+  <div class="modal-backdrop" id="personalize-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title">Personalize This Love Letter</h2>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="Close personalization">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Make it unmistakably theirs. Everything updates live across Cupid's ribbon, the 3D letter, the magic letter, and the finale.
+      </p>
+      <form id="personalize-form" class="modal-form">
+        <label class="field-group">
+          <span>Their Name (For)</span>
+          <input type="text" id="input-recipient" maxlength="40" placeholder="e.g. My Love, Ananya, Sofia..." />
+        </label>
+        <label class="field-group">
+          <span>Your Name (From)</span>
+          <input type="text" id="input-sender" maxlength="40" placeholder="e.g. Yours Always, Arjun..." />
+        </label>
+        <label class="field-group">
+          <span>Custom Whisper Inside the Letters (Optional)</span>
+          <textarea
+            id="input-custom-note"
+            rows="3"
+            maxlength="240"
+            placeholder="Write a personal memory, date, or promise..."
+          ></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn pill-btn--ghost" id="btn-reset-personalize">Reset</button>
+          <button type="submit" class="ivory-cta ivory-cta--compact">Save &amp; Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="./js/main.js?v=10"></script>
+</body>
+</html>
